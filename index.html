@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f1e5">
+  <title>Slantloom</title>
+  <meta name="description" content="A calm string-art puzzle. Drag threads from peg to peg and weave the picture.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%238a6844'/%3E%3Crect x='10' y='10' width='44' height='44' rx='8' fill='%23f3ead8'/%3E%3Cpath d='M12 48 L52 20' stroke='%23d96c47' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M20 12 L44 52' stroke='%23e0a81c' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='48' r='5' fill='%23c9973f'/%3E%3Ccircle cx='52' cy='20' r='5' fill='%23c9973f'/%3E%3C/svg%3E">
+  <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" aria-label="Slantloom game">
+    <div class="weave-bg" aria-hidden="true"></div>
+
+    <!-- =============================== HOME =============================== -->
+    <main id="screen-home" class="screen home-screen" aria-labelledby="home-title">
+      <section class="home-copy card-panel">
+        <p class="eyebrow">Calm string-art puzzles</p>
+        <h1 id="home-title">Slantloom</h1>
+        <p class="tagline">Drag straight threads from peg to peg and weave the picture. No timer — only thread.</p>
+        <div class="home-actions">
+          <button id="btn-play-daily" class="btn btn-primary btn-xl" type="button">▶ Play today’s Daily</button>
+          <button id="btn-continue" class="btn btn-secondary btn-xl hidden" type="button">Continue weaving</button>
+          <button id="btn-next-gallery" class="btn btn-secondary" type="button">Next Gallery picture</button>
+        </div>
+        <div class="home-stats" aria-label="Your progress">
+          <span id="home-stars">★ 0</span>
+          <span id="home-gallery-count">0/60 Gallery</span>
+          <span id="home-streak">Daily streak 0</span>
+        </div>
+        <nav class="home-nav" aria-label="Game modes">
+          <button class="mode-card" data-nav="gallery" type="button">
+            <span class="mode-icon" aria-hidden="true">▦</span>
+            <span><strong>Gallery</strong><small>60 pictures · 4 chapters</small></span><span aria-hidden="true">›</span>
+          </button>
+          <button class="mode-card" data-nav="free" type="button">
+            <span class="mode-icon" aria-hidden="true">✿</span>
+            <span><strong>Free Weave</strong><small>No target, no budget</small></span><span aria-hidden="true">›</span>
+          </button>
+          <button class="mode-card" data-nav="quilt" type="button">
+            <span class="mode-icon" aria-hidden="true">🧵</span>
+            <span><strong>Weekly Quilt &amp; Stats</strong><small>Daily patches and streaks</small></span><span aria-hidden="true">›</span>
+          </button>
+        </nav>
+        <div class="home-small-actions">
+          <button id="btn-how-home" class="btn btn-ghost" type="button">How to play</button>
+          <button id="btn-settings-home" class="btn btn-ghost" type="button">Settings</button>
+        </div>
+      </section>
+
+      <section class="home-preview card-panel" aria-label="Today's Daily preview">
+        <div class="preview-head">
+          <div>
+            <p class="eyebrow" id="daily-eyebrow">Today’s Daily</p>
+            <h2 id="daily-name">Picture</h2>
+            <p id="daily-meta" class="muted">One shared picture each day</p>
+          </div>
+          <div id="daily-badge" class="daily-badge hidden"></div>
+        </div>
+        <canvas id="home-board" class="mini-board" width="720" height="720" aria-label="Preview of today's Daily picture"></canvas>
+        <p class="preview-tip">One tap starts weaving. Reach <strong>85%</strong> to finish; 92% and 97% earn extra stars.</p>
+      </section>
+    </main>
+
+    <!-- =============================== GAME =============================== -->
+    <main id="screen-game" class="screen game-screen hidden" aria-labelledby="game-title">
+      <header class="game-header">
+        <button id="btn-game-back" class="icon-btn" type="button" aria-label="Back to home">‹</button>
+        <div class="game-heading">
+          <h2 id="game-title">Daily</h2>
+          <p id="game-subtitle" class="muted">Weave the picture</p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle sound">♪</button>
+          <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause">Ⅱ</button>
+        </div>
+      </header>
+
+      <section class="game-layout">
+        <aside class="game-panel card-panel" aria-label="Puzzle information and controls">
+          <div class="target-row">
+            <canvas id="target-board" class="target-board" width="360" height="360" aria-label="Target picture"></canvas>
+            <div class="score-block">
+              <div id="match-percent" class="match-percent">0%</div>
+              <div id="match-caption" class="muted">match · finish 85%</div>
+              <div id="star-caption" class="star-caption">★ 85% · ★★ 92% · ★★★ 97%</div>
+            </div>
+          </div>
+
+          <div id="thread-block" class="thread-block">
+            <div class="thread-labels">
+              <span>Thread</span><strong id="thread-left">—</strong>
+            </div>
+            <div class="thread-track" aria-hidden="true"><div id="thread-fill"></div></div>
+          </div>
+
+          <div id="free-size-block" class="free-size-block hidden" aria-label="Free Weave board size">
+            <span>Board size</span>
+            <div class="segmented" role="group" aria-label="Choose board size">
+              <button type="button" data-free-size="7">7×7</button>
+              <button type="button" data-free-size="9">9×9</button>
+              <button type="button" data-free-size="11">11×11</button>
+            </div>
+          </div>
+
+          <p id="game-message" class="game-message">Drag from one brass peg to another.</p>
+          <p id="preview-message" class="preview-message" aria-live="polite"></p>
+
+          <div class="spools-wrap">
+            <span class="spools-label">Thread colour</span>
+            <div id="spools" class="spools" role="radiogroup" aria-label="Choose thread colour"></div>
+          </div>
+
+          <div class="game-controls">
+            <button id="btn-undo" class="btn btn-secondary" type="button">↩ Undo</button>
+            <button id="btn-redo" class="btn btn-secondary" type="button">↪ Redo</button>
+            <button id="btn-hint" class="btn btn-secondary" type="button">Hint</button>
+            <button id="btn-finish" class="btn btn-primary" type="button">Finish</button>
+          </div>
+          <div class="game-secondary-controls">
+            <button id="btn-extra-spool" class="btn btn-rewarded hidden" type="button">🎬 Extra spool</button>
+            <button id="btn-restart" class="btn btn-ghost" type="button">Restart</button>
+            <button id="btn-share-game" class="btn btn-ghost hidden" type="button">Save picture</button>
+            <button id="btn-clear-free" class="btn btn-ghost hidden" type="button">Clear canvas</button>
+          </div>
+        </aside>
+
+        <section class="board-wrap card-panel" aria-label="Weaving board">
+          <canvas id="board" tabindex="0" role="application"
+            aria-label="Weaving board. Drag or tap two brass pegs to lay a thread. Arrow keys move peg focus, Enter selects a peg."></canvas>
+          <div id="coach" class="coach hidden" role="status">
+            <strong id="coach-title">Drag peg to peg</strong>
+            <span id="coach-text">Pull a straight thread across the picture.</span>
+            <button id="btn-coach-close" type="button" aria-label="Dismiss tip">×</button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- ============================= GALLERY ============================== -->
+    <main id="screen-gallery" class="screen page-screen hidden" aria-labelledby="gallery-title">
+      <header class="page-header">
+        <button class="icon-btn" data-back-home type="button" aria-label="Back to home">‹</button>
+        <div><h2 id="gallery-title">Gallery</h2><p id="gallery-summary" class="muted">60 pictures</p></div>
+      </header>
+      <div id="gallery-list" class="gallery-list"></div>
+    </main>
+
+    <!-- =============================== QUILT ============================== -->
+    <main id="screen-quilt" class="screen page-screen hidden" aria-labelledby="quilt-title">
+      <header class="page-header">
+        <button class="icon-btn" data-back-home type="button" aria-label="Back to home">‹</button>
+        <div><h2 id="quilt-title">Weekly Quilt &amp; Stats</h2><p class="muted">Finish a Daily to sew its patch. One rest day is forgiven.</p></div>
+      </header>
+      <section class="card-panel quilt-panel">
+        <div id="quilt-grid" class="quilt-grid"></div>
+        <button id="btn-quilt-daily" class="btn btn-primary btn-xl" type="button">Play today’s Daily</button>
+      </section>
+      <section class="card-panel stats-panel">
+        <h3>Your weaving</h3>
+        <dl id="stats-list" class="stats-list"></dl>
+      </section>
+    </main>
+
+    <!-- =============================== MODALS ============================= -->
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <section id="modal-card" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button id="modal-close" class="modal-close" type="button" aria-label="Close">×</button>
+        <div id="modal-content"></div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    <div id="confetti" class="confetti" aria-hidden="true"></div>
+    <div id="sr-live" class="sr-only" aria-live="polite"></div>
+  </div>
+
+  <script src="core.js"></script>
+  <script src="poki.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
